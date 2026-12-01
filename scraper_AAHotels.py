@@ -41,6 +41,7 @@ END_DATE         = "2027/04/07"   # search window end
 #END_DATE         = "2026/12/01"   # search window end
 
 MAX_PAGES_PER_SEARCH = 5          # max pages to fetch when pagination is enabled
+AGODA_CITY_PREFIX = "AGODA_CITY|"
 
 # =============================================================
 # PER-RUN SETTINGS â€” change these before each run
@@ -88,15 +89,15 @@ INFRA_CONFIG = """
     },
     "city_curls": {},
     "city_place_ids": {
-        "Chicago":     "AGODA_CITY|13899",
-        "Fort Lauderdale": "AGODA_CITY|11579",
-        "Las Vegas":   "AGODA_CITY|17072",
-        "Madrid":      "AGODA_CITY|5531",
-        "Mexico City": "AGODA_CITY|2086",
-        "Miami":       "AGODA_CITY|15289",
-        "New York":    "AGODA_CITY|318",
-        "Orlando":     "AGODA_CITY|10757",
-        "Tokyo":       "AGODA_CITY|5085"
+        "Chicago":     "13899",
+        "Fort Lauderdale": "11579",
+        "Las Vegas":   "17072",
+        "Madrid":      "5531",
+        "Mexico City": "2086",
+        "Miami":       "15289",
+        "New York":    "318",
+        "Orlando":     "10757",
+        "Tokyo":       "5085"
     },
     "city_search_queries": {
         "Chicago":     "Chicago (IL), United States",
@@ -465,6 +466,10 @@ def parse_string_map(value):
     return {}
 
 
+def normalize_city_id(place_id):
+    return str(place_id).removeprefix(AGODA_CITY_PREFIX)
+
+
 def load_city_curls_from_files(value):
     path_map = parse_string_map(value)
     loaded = {}
@@ -596,7 +601,7 @@ def rewrite_curl_for_city(base_curl, city, start_date, end_date, place_id=None, 
         if end <= start:
             raise ValueError("check-out must be after check-in")
         if place_id:
-            city_id = int(place_id.split("|")[-1])
+            city_id = int(normalize_city_id(place_id))
             city_request["cityId"] = city_id
             variables["ContentSummaryRequest"]["context"]["searchCriteria"]["cityId"] = city_id
         criteria = search["searchCriteria"]
@@ -637,7 +642,7 @@ def rewrite_curl_for_city(base_curl, city, start_date, end_date, place_id=None, 
     query["sort"] = ["milesHighest"]
     query["searchId"] = [str(uuid.uuid4())]
     if place_id:
-        query["placeId"] = [place_id]
+        query["placeId"] = [f"{AGODA_CITY_PREFIX}{normalize_city_id(place_id)}"]
 
     new_query = urllib.parse.urlencode(query, doseq=True)
     new_url = urllib.parse.urlunparse((url_parts.scheme, url_parts.netloc, url_parts.path, url_parts.params, new_query, url_parts.fragment))
@@ -1037,7 +1042,7 @@ def capture_city_curls(cities, city_place_ids, city_curl_file_map, city_search_q
 
         checkin = datetime.today().date() + timedelta(days=1)
         for city in cities:
-            city_id = city_place_ids.get(city, "").removeprefix("AGODA_CITY|")
+            city_id = normalize_city_id(city_place_ids.get(city, ""))
             if not city_id.isdigit():
                 log(f"Cannot capture {city}: missing numeric city ID.")
                 failed.append(city)
