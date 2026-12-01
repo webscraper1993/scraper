@@ -1,34 +1,24 @@
 {
-  "row_count": 9,
+  "row_count": 7,
   "results": [
     {
       "City": "New York (NY)",
       "Hotel Name": "Arthouse Hotel",
       "Check In": "2027-04-04",
       "Check Out": "2027-04-05",
-      "Total Price ($)": 277.57,
-      "Total Stay LP": 6000.0,
-      "Stay LP PPD": 21.6162,
+      "Total Price ($)": 280.09,
+      "Total Stay LP": 5400.0,
+      "Stay LP PPD": 19.2795,
       "Mileage Scenario": "EXECUTIVE_PLATINUM&YES"
     },
     {
       "City": "New York (NY)",
-      "Hotel Name": "Arthouse Hotel",
+      "Hotel Name": "Hotel St. James",
       "Check In": "2027-04-04",
       "Check Out": "2027-04-05",
-      "Total Price ($)": 282.24,
-      "Total Stay LP": 5500.0,
-      "Stay LP PPD": 19.487,
-      "Mileage Scenario": "EXECUTIVE_PLATINUM&YES"
-    },
-    {
-      "City": "New York (NY)",
-      "Hotel Name": "NH Collection New York Madison Avenue",
-      "Check In": "2027-04-04",
-      "Check Out": "2027-04-05",
-      "Total Price ($)": 299.13,
-      "Total Stay LP": 4200.0,
-      "Stay LP PPD": 14.0407,
+      "Total Price ($)": 270.25,
+      "Total Stay LP": 3900.0,
+      "Stay LP PPD": 14.4311,
       "Mileage Scenario": "EXECUTIVE_PLATINUM&YES"
     },
     {
@@ -53,42 +43,32 @@
     },
     {
       "City": "New York (NY)",
+      "Hotel Name": "NH Collection New York Madison Avenue",
+      "Check In": "2027-04-04",
+      "Check Out": "2027-04-05",
+      "Total Price ($)": 299.13,
+      "Total Stay LP": 3400.0,
+      "Stay LP PPD": 11.3663,
+      "Mileage Scenario": "EXECUTIVE_PLATINUM&YES"
+    },
+    {
+      "City": "New York (NY)",
+      "Hotel Name": "Hotel Stanford",
+      "Check In": "2027-04-04",
+      "Check Out": "2027-04-05",
+      "Total Price ($)": 233.0,
+      "Total Stay LP": 2600.0,
+      "Stay LP PPD": 11.1588,
+      "Mileage Scenario": "EXECUTIVE_PLATINUM&YES"
+    },
+    {
+      "City": "New York (NY)",
       "Hotel Name": "The Moore, New York City, a Member of Design Hotels",
       "Check In": "2027-04-04",
       "Check Out": "2027-04-05",
-      "Total Price ($)": 295.85,
-      "Total Stay LP": 3500.0,
-      "Stay LP PPD": 11.8303,
-      "Mileage Scenario": "EXECUTIVE_PLATINUM&YES"
-    },
-    {
-      "City": "New York (NY)",
-      "Hotel Name": "The Wall Street Inn",
-      "Check In": "2027-04-04",
-      "Check Out": "2027-04-05",
-      "Total Price ($)": 257.56,
+      "Total Price ($)": 284.59,
       "Total Stay LP": 3000.0,
-      "Stay LP PPD": 11.6478,
-      "Mileage Scenario": "EXECUTIVE_PLATINUM&YES"
-    },
-    {
-      "City": "New York (NY)",
-      "Hotel Name": "The Wall Street Inn",
-      "Check In": "2027-04-04",
-      "Check Out": "2027-04-05",
-      "Total Price ($)": 257.56,
-      "Total Stay LP": 2900.0,
-      "Stay LP PPD": 11.2595,
-      "Mileage Scenario": "EXECUTIVE_PLATINUM&YES"
-    },
-    {
-      "City": "New York (NY)",
-      "Hotel Name": "Eurostars Hotel Wall Street",
-      "Check In": "2027-04-04",
-      "Check Out": "2027-04-05",
-      "Total Price ($)": 248.54,
-      "Total Stay LP": 2700.0,
-      "Stay LP PPD": 10.8634,
+      "Stay LP PPD": 10.5415,
       "Mileage Scenario": "EXECUTIVE_PLATINUM&YES"
     }
   ]

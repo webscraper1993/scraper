@@ -1,10 +1,10 @@
 ﻿# To save/capture updated curls, run:
-# & c:/Users/galluzzi-tomas/scraper/.venv-1/Scripts/python.exe c:/Users/galluzzi-tomas/scraper/scraper_AAHotels.py --capture-curls
-# & c:/Users/galluzzi-tomas/scraper/.venv-1/Scripts/python.exe c:/Users/galluzzi-tomas/scraper/scraper_AAHotels.py "New York" --capture-curls
+# & c:/Users/galluzzi-tomas/scraper/.venv-1/Scripts/python.exe c:/Users/galluzzi-tomas/scraper/scraper_AAHotels.py --update-curls
+# & c:/Users/galluzzi-tomas/scraper/.venv-1/Scripts/python.exe c:/Users/galluzzi-tomas/scraper/scraper_AAHotels.py "New York" --update-curls
 
 # Single city search:
-# c:/Users/galluzzi-tomas/scraper/.venv-1/Scripts/python.exe c:/Users/galluzzi-tomas/scraper/scraper_AAHotels.py "New York" --curl-only
-# Capture only New York: python scraper_AAHotels.py "New York" --capture-curls
+# c:/Users/galluzzi-tomas/scraper/.venv-1/Scripts/python.exe c:/Users/galluzzi-tomas/scraper/scraper_AAHotels.py "New York" --search
+# Update requests only for New York: python scraper_AAHotels.py "New York" --update-curls
 # Capture opens the current hotel site. Log in there, then press Enter in this terminal.
 # Requests are replay-tested before saving; failures preserve existing files and exit nonzero.
 
@@ -59,7 +59,7 @@ CONFIG = """
                 "Madrid",
                 "Mexico City"
         ],
-    "output_json": "results/aa_hotel_optimizer_results.json",
+    "output_json": "results/aa_hotel_search_results.json",
 
     "aa_hotels_curl": ""
 }
@@ -522,7 +522,7 @@ def check_session_health(curl_cmd):
     parsed = parse_curl(curl_cmd)
     if urllib.parse.urlsplit(parsed.get("url") or "").path == "/graphql/search":
         if not parsed["data"]:
-            warnings.append("GraphQL cURL is missing its POST body; run --capture-curls again.")
+            warnings.append("GraphQL cURL is missing its POST body; run --update-curls again.")
         return warnings
     headers = parsed.get("headers", {})
     xsrf = headers.get("x-xsrf-token") or headers.get("X-XSRF-TOKEN") or headers.get("x-xsrf-token")
@@ -1235,12 +1235,22 @@ if __name__ == "__main__":
     except Exception:
         pass
 
-    parser = argparse.ArgumentParser(description="AA Hotels scraper with optional cURL-only mode")
+    parser = argparse.ArgumentParser(description="AA Hotels scraper with optional API search mode")
     parser.add_argument("city", nargs="?", help="Single city override")
     parser.add_argument("--curl-file", help="Path to a file containing the full cURL command")
-    parser.add_argument("--curl-only", action="store_true", help="Use only cURL/API parsing and skip Selenium")
+    parser.add_argument(
+        "--search", "--curl-only",
+        dest="just_search",
+        action="store_true",
+        help="Search using saved API requests and skip Selenium (alias: --curl-only)",
+    )
     parser.add_argument("--headless", action="store_true", help="Force headless browser mode")
-    parser.add_argument("--capture-curls", action="store_true", help="Open browser, log in, then auto-capture cURL per city")
+    parser.add_argument(
+        "--update-curls", "--capture-curls",
+        dest="update_curls",
+        action="store_true",
+        help="Open browser, log in, then update the saved API requests (alias: --capture-curls)",
+    )
     parser.add_argument("--all-pages", action="store_true", help="Force fetching all pages")
     parser.add_argument("--first-page-only", action="store_true", help="Fetch only page 1 (faster, may miss deals)")
     parser.add_argument("--start-date", help="Override start_date (format: YYYY/MM/DD)")
@@ -1275,7 +1285,7 @@ if __name__ == "__main__":
     headless = parse_bool(config.get("headless", False), default=False)
     if args.headless:
         headless = True
-    output_json = config.get("output_json", "results/aa_hotel_optimizer_results.json")
+    output_json = config.get("output_json", "results/aa_hotel_search_results.json")
     aa_hotels_curl = config.get("aa_hotels_curl", "")
     if os.environ.get("AA_HOTELS_CURL"):
         aa_hotels_curl = os.environ.get("AA_HOTELS_CURL", "")
@@ -1291,7 +1301,7 @@ if __name__ == "__main__":
     city_place_ids = parse_string_map(config.get("city_place_ids"))
     city_place_ids.update(parse_string_map(os.environ.get("AA_CITY_PLACE_IDS")))
 
-    if args.capture_curls:
+    if args.update_curls:
         city_curl_file_map = parse_string_map(config.get("city_curl_files"))
         city_search_queries = parse_string_map(config.get("city_search_queries"))
         try:
@@ -1319,7 +1329,7 @@ if __name__ == "__main__":
             for warning in session_warnings:
                 log(f"- {warning}")
 
-    use_curl_only = args.curl_only or parse_bool(config.get("use_curl_only"), default=False) or parse_bool(os.environ.get("USE_CURL_ONLY"), default=False)
+    just_search = args.just_search or parse_bool(config.get("use_curl_only"), default=False) or parse_bool(os.environ.get("USE_CURL_ONLY"), default=False)
     fetch_all_pages = parse_bool(config.get("all_pages"), default=True)
     if args.all_pages:
         fetch_all_pages = True
@@ -1365,9 +1375,9 @@ if __name__ == "__main__":
     price_label = f", total price <= ${max_price:g}" if max_price is not None else ""
 
     all_rows = []
-    if use_curl_only:
+    if just_search:
         if not aa_hotels_curl and not city_curls:
-            log("cURL-only mode requested but no cURL command provided. Use --curl-file, AA_HOTELS_CURL, or city_curls.")
+            log("API search requested but no cURL command provided. Use --curl-file, AA_HOTELS_CURL, or city_curls.")
             sys.exit(1)
 
         for city in cities:
